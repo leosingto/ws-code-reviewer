@@ -3,6 +3,11 @@ import { db } from "./db";
 
 const app = new Elysia()
   .get("/todos", () => db.query("SELECT * FROM todos").all())
+  // INTENTIONALLY VULNERABLE: raw string concat, for SQLi testing/demo only. Do not use in production.
+  // Must be registered before "/todos/:id" so it isn't shadowed by the param route.
+  .get("/todos/search", ({ query }) =>
+    db.query(`SELECT * FROM todos WHERE title LIKE '%${query.q}%'`).all()
+  )
   .get("/todos/:id", ({ params }) =>
     db.query("SELECT * FROM todos WHERE id = ?").get(params.id)
   )
